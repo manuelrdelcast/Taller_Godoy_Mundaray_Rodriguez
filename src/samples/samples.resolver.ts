@@ -1,5 +1,6 @@
 import { ParseUUIDPipe } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Audit, AuditAction } from '../common/aop/decorators/audit.decorator';
 import { CreateSampleDto } from './dto/create-sample.dto';
 import { FilterSamplesDto } from './dto/filter-samples.dto';
 import { UpdateSampleDto } from './dto/update-sample.dto';
@@ -45,6 +46,7 @@ export class SamplesResolver {
    * @returns La muestra creada.
    */
   @Mutation(() => Sample, { description: 'Registra una nueva muestra' })
+  @Audit(AuditAction.CREATE, 'Sample')
   createSample(@Args('input') input: CreateSampleDto): Promise<Sample> {
     return this.samplesService.create(input);
   }
@@ -56,6 +58,7 @@ export class SamplesResolver {
    * @returns La muestra actualizada.
    */
   @Mutation(() => Sample, { description: 'Edita parcialmente una muestra' })
+  @Audit(AuditAction.UPDATE, 'Sample')
   updateSample(
     @Args('id', { type: () => ID }, ParseUUIDPipe) id: string,
     @Args('input') input: UpdateSampleDto,
@@ -69,6 +72,7 @@ export class SamplesResolver {
    * @returns La muestra eliminada.
    */
   @Mutation(() => Sample, { description: 'Elimina una muestra y la devuelve' })
+  @Audit(AuditAction.DELETE, 'Sample')
   deleteSample(@Args('id', { type: () => ID }, ParseUUIDPipe) id: string): Promise<Sample> {
     return this.samplesService.remove(id);
   }

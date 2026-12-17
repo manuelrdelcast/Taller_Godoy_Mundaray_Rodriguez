@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { LogExecution } from '../common/aop/decorators/log-execution.decorator';
 import { CreateSampleDto } from './dto/create-sample.dto';
 import { FilterSamplesDto } from './dto/filter-samples.dto';
 import { UpdateSampleDto } from './dto/update-sample.dto';
@@ -16,7 +17,9 @@ import { SamplesRepository } from './repositories/samples.repository';
  * Lógica de negocio para la gestión de muestras.
  *
  * Es compartido por la API REST y la API GraphQL, de modo que ambas
- * aplican exactamente las mismas reglas.
+ * aplican exactamente las mismas reglas. Los métodos públicos llevan el aspecto
+ * `@LogExecution()`, que registra entrada, salida, duración y errores sin
+ * mezclar código de logging con la lógica de negocio.
  */
 @Injectable()
 export class SamplesService {
@@ -31,6 +34,7 @@ export class SamplesService {
    * @param filters Criterios opcionales de filtrado.
    * @returns Muestras que cumplen todos los criterios.
    */
+  @LogExecution()
   async findAll(filters: FilterSamplesDto = {}): Promise<Sample[]> {
     const samples = await this.samplesRepository.findAll();
     return samples
@@ -44,6 +48,7 @@ export class SamplesService {
    * @returns La muestra encontrada.
    * @throws {NotFoundException} Si la muestra no existe.
    */
+  @LogExecution()
   async findOne(id: string): Promise<Sample> {
     const sample = await this.samplesRepository.findById(id);
     if (!sample) {
@@ -58,6 +63,7 @@ export class SamplesService {
    * @returns La muestra creada con su identificador asignado.
    * @throws {BadRequestException} Si la fecha de recolección es futura.
    */
+  @LogExecution()
   async create(dto: CreateSampleDto): Promise<Sample> {
     this.assertCollectedAtIsNotFuture(dto.collectedAt);
     const now = new Date();
@@ -84,6 +90,7 @@ export class SamplesService {
    * @throws {ConflictException} Si se intenta cambiar el estado de una muestra dada de baja.
    * @throws {BadRequestException} Si la nueva fecha de recolección es futura.
    */
+  @LogExecution()
   async update(id: string, dto: UpdateSampleDto): Promise<Sample> {
     const current = await this.findOne(id);
     this.assertStatusChangeIsAllowed(current, dto.status);
@@ -110,6 +117,7 @@ export class SamplesService {
    * @returns La muestra eliminada.
    * @throws {NotFoundException} Si la muestra no existe.
    */
+  @LogExecution()
   async remove(id: string): Promise<Sample> {
     const sample = await this.findOne(id);
     await this.samplesRepository.delete(id);
