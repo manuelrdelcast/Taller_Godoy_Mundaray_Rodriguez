@@ -1,18 +1,37 @@
+import { existsSync } from 'node:fs';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { createAppLogger } from './common/logger/winston.config';
 
 /** Prefijo común de todas las rutas REST. */
 const API_PREFIX = 'api';
 
 /**
+ * Carga el archivo `.env` (si existe) antes de crear el logger,
+ * ya que este necesita `LOG_LEVEL` y `LOG_DIR` desde el arranque.
+ */
+function loadEnvironment(): void {
+  if (existsSync('.env')) {
+    process.loadEnvFile('.env');
+  }
+}
+
+/**
  * Punto de entrada de la aplicación.
- * Configura validación global, prefijo REST y documentación Swagger,
- * y comienza a escuchar en el puerto configurado.
+ * Configura el logger Winston, la validación global, el prefijo REST
+ * y la documentación Swagger, y comienza a escuchar en el puerto configurado.
  */
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  loadEnvironment();
+
+  const app = await NestFactory.create(AppModule, {
+    logger: createAppLogger({
+      level: process.env.LOG_LEVEL ?? 'debug',
+      directory: process.env.LOG_DIR ?? 'logs',
+    }),
+  });
 
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(
@@ -32,7 +51,12 @@ async function bootstrap(): Promise<void> {
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  new Logger('Bootstrap').log(`Servidor escuchando en http://localhost:${port}`);
+
+  const logger = new Logger('Bootstrap');
+  logger.log(`Servidor escuchando en http://localhost:${port}`);
+  logger.log(`REST:    http://localhost:${port}/${API_PREFIX}/samples`);
+  logger.log(`Swagger: http://localhost:${port}/${API_PREFIX}/docs`);
+  logger.log(`GraphQL: http://localhost:${port}/graphql`);
 }
 
 void bootstrap();
