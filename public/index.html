@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo de Muestras · Base de Exploración</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Catálogo de Muestras</h1>
+          <p>Base científica de exploración planetaria</p>
+        </div>
+      </div>
+      <div class="api-switch" role="radiogroup" aria-label="API a utilizar">
+        <span class="api-switch-label">Usar API</span>
+        <label><input type="radio" name="api" value="rest" checked /> REST</label>
+        <label><input type="radio" name="api" value="graphql" /> GraphQL</label>
+      </div>
+      <nav class="links">
+        <a href="/api/docs" target="_blank" rel="noopener">Swagger</a>
+        <a href="/graphql" target="_blank" rel="noopener">GraphiQL</a>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="list-title">
+        <div class="panel-head">
+          <h2 id="list-title">Muestras <span id="count" class="count"></span></h2>
+          <button id="new-btn" class="btn primary" type="button">+ Nueva muestra</button>
+        </div>
+
+        <form id="filters" class="filters">
+          <input name="search" type="search" placeholder="Buscar en título o descripción" />
+          <select name="status" aria-label="Estado">
+            <option value="">Todos los estados</option>
+          </select>
+          <select name="sector" aria-label="Sector">
+            <option value="">Todos los sectores</option>
+          </select>
+          <select name="property" aria-label="Propiedad">
+            <option value="">Todas las propiedades</option>
+          </select>
+        </form>
+
+        <ul id="samples" class="samples" aria-live="polite"></ul>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-labelledby="form-title">
+          <h2 id="form-title">Nueva muestra</h2>
+          <form id="sample-form" class="sample-form">
+            <input type="hidden" name="id" />
+            <label>Título
+              <input name="title" required maxlength="120" />
+            </label>
+            <label>Descripción
+              <textarea name="description" required maxlength="2000" rows="3"></textarea>
+            </label>
+            <div class="row">
+              <label>Estado
+                <select name="status"></select>
+              </label>
+              <label>Sector
+                <select name="sector" required></select>
+              </label>
+            </div>
+            <label>Fecha de recolección
+              <input name="collectedAt" type="datetime-local" required />
+            </label>
+            <fieldset>
+              <legend>Propiedades detectadas</legend>
+              <div id="property-checks" class="checks"></div>
+            </fieldset>
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="submit-btn">Crear</button>
+              <button type="button" class="btn ghost" id="cancel-btn">Limpiar</button>
+            </div>
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="console-title">
+          <h2 id="console-title">Última petición</h2>
+          <pre id="console" class="console">Aún no se ha realizado ninguna petición.</pre>
+        </section>
+      </aside>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
