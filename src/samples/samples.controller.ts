@@ -17,6 +17,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Audit, AuditAction } from '../common/aop/decorators/audit.decorator';
 import { CreateSampleDto } from './dto/create-sample.dto';
 import { FilterSamplesDto } from './dto/filter-samples.dto';
 import { UpdateSampleDto } from './dto/update-sample.dto';
@@ -66,6 +67,7 @@ export class SamplesController {
   @Post()
   @ApiCreatedResponse({ type: Sample })
   @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @Audit(AuditAction.CREATE, 'Sample')
   create(@Body() dto: CreateSampleDto): Promise<Sample> {
     return this.samplesService.create(dto);
   }
@@ -80,6 +82,7 @@ export class SamplesController {
   @ApiOkResponse({ type: Sample })
   @ApiNotFoundResponse({ description: 'La muestra no existe' })
   @ApiConflictResponse({ description: 'Transición de estado no permitida' })
+  @Audit(AuditAction.UPDATE, 'Sample')
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateSampleDto,
@@ -94,6 +97,7 @@ export class SamplesController {
    */
   @Delete(':id')
   @ApiOkResponse({ type: Sample, description: 'Muestra eliminada' })
+  @Audit(AuditAction.DELETE, 'Sample')
   @ApiNotFoundResponse({ description: 'La muestra no existe' })
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<Sample> {
     return this.samplesService.remove(id);
